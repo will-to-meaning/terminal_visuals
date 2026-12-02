@@ -205,7 +205,7 @@ func TestFanShadeFollowsCurveAndIncludesHiddenLongestOption(t *testing.T) {
 	}
 }
 
-func TestTallPaneFanOffsetsEveryVisibleOption(t *testing.T) {
+func TestTallPaneFanOffsetsOptionsInPairs(t *testing.T) {
 	screen := FanRect{Width: 160, Height: 58}
 	widths := []int{9, 12, 13, 11, 14, 15, 16, 12, 11, 14, 10}
 	for _, pane := range []FanRect{
@@ -217,7 +217,6 @@ func TestTallPaneFanOffsetsEveryVisibleOption(t *testing.T) {
 			if len(layout.Options) != len(widths) {
 				t.Fatalf("tall pane should display all options, got %+v", layout.Options)
 			}
-			offsets := make(map[int]int)
 			for _, option := range layout.Options {
 				nearEdge := option.X
 				anchorEdge := layout.Anchor.X
@@ -227,14 +226,8 @@ func TestTallPaneFanOffsetsEveryVisibleOption(t *testing.T) {
 				}
 				distance := absFan(option.Distance)
 				offset := absFan(nearEdge - anchorEdge)
-				if prior, ok := offsets[distance]; ok && prior != offset {
-					t.Fatal("options at equal distances should have equal offsets")
-				}
-				offsets[distance] = offset
-			}
-			for distance := 1; distance < len(offsets); distance++ {
-				if offsets[distance] <= offsets[distance-1] {
-					t.Fatalf("option offsets should increase with distance: %v", offsets)
+				if want := distance / 2; offset != want {
+					t.Fatalf("selection %d, option at distance %d: offset = %d, want %d", selected, distance, offset, want)
 				}
 			}
 		}

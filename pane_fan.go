@@ -190,14 +190,6 @@ func layoutFan(pane FanRect, direction FanDirection, start, turn FanPoint, width
 	labelInset := min(3, max(1, (pane.Width-5)/2))
 	paneMinX, paneMaxX := pane.X+labelInset, pane.X+pane.Width-labelInset
 	heightLimit := max(1, (pane.Height-1)/2)
-	farthest := min(heightLimit, max(selected, len(widths)-1-selected))
-	bendRoom := end.X + 2 - paneMinX
-	if direction == FanLeft {
-		bendRoom = paneMaxX - (end.X - 1)
-	}
-	// Spend one column per row before using the remaining space to bend
-	// the ends. A taller terminal no longer rounds nearby rows together.
-	extraBend := min(4, max(0, bendRoom-farthest))
 	verticalGapLimit := max(5, min(end.X-paneMinX, paneMaxX-end.X)-longest)
 	for i, width := range widths {
 		if width <= 0 {
@@ -212,11 +204,8 @@ func layoutFan(pane FanRect, direction FanDirection, start, turn FanPoint, width
 				continue
 			}
 			y += d
-			curve := distance
-			if farthest > 0 {
-				progress := float64(distance) / float64(farthest)
-				curve += int(math.Round(float64(extraBend) * progress * progress))
-			}
+			// The selected row and its immediate neighbors share an inset.
+			curve := distance / 2
 			if direction == FanRight {
 				minX = max(minX, end.X+2-curve)
 			} else {
@@ -227,7 +216,7 @@ func layoutFan(pane FanRect, direction FanDirection, start, turn FanPoint, width
 				continue
 			}
 			y -= step * distance
-			gap := min(distance+1, verticalGapLimit)
+			gap := min(2+distance/2, verticalGapLimit)
 			if d < 0 {
 				maxX = min(maxX, end.X-gap+1)
 			} else {
